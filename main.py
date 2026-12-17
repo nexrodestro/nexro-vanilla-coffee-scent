@@ -11,13 +11,22 @@ Scent: warm espresso softened by vanilla and caramel, lifted by orange and spice
 
 
 def main() -> None:
+    # Gate guard: the competition accepts 1-800 characters; fail loudly
+    # rather than emit an entry the sealed scorer would refuse.
+    body = ENTRY.rstrip("\n")
+    if not 1 <= len(body) <= 800:
+        raise SystemExit(f"entry is {len(body)} chars, outside the 1-800 gate")
     path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY)
-    sys.stdout.write(ENTRY)
+    try:
+        sys.stdout.write(ENTRY)
+    except BrokenPipeError:
+        # The file is the deliverable; a closed stdout pipe is not an error.
+        pass
 
 
 if __name__ == "__main__":
